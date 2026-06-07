@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% block title %}{{ az['nome'] }} — MasterDebt{% endblock %}
+{% block content %}
+<div class="breadcrumb">
+  <a href="{{ url_for('index') }}">Dashboard</a>
+  <span>›</span> {{ az['nome'] }}
+</div>
+
+<div class="page-header">
+  <div>
+    <div class="page-title">{{ az['nome'] }}</div>
+    <div class="page-subtitle">{{ cartelle | length }} cartelle registrate</div>
+  </div>
+  <a href="{{ url_for('cartella_new') }}" class="btn btn-primary">+ Nuova Cartella</a>
+</div>
+
+<div class="card" style="padding:0;overflow:hidden;">
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>N. Cartella / Avviso</th>
+          <th>Ente Creditore</th>
+          <th>Data Notifica</th>
+          <th>Scadenza</th>
+          <th class="num">Debito Iniziale</th>
+          <th class="num">Debito da Pagare</th>
+          <th>Stato Cartella</th>
+          <th>Piano Rate</th>
+          <th class="num">Rata Mensile</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in cartelle %}
+        <tr>
+          <td style="font-family:var(--font-head);font-weight:600;">{{ c['numero_cartella'] }}</td>
+          <td>
+            <span class="badge {{ 'badge-warn' if 'INPS' in c['ente_creditore'] else 'badge-info' }}">
+              {{ c['ente_creditore'] }}
+            </span>
+          </td>
+          <td style="color:var(--muted);font-size:11px;">{{ c['data_notifica'] or '—' }}</td>
+          <td style="color:var(--muted);font-size:11px;">{{ c['scadenza_cartella'] or '—' }}</td>
+          <td class="num">{{ c['debito_iniziale'] | eur }}</td>
+          <td class="num" style="color:var(--accent);">{{ c['debito_da_pagare'] | eur }}</td>
+          <td>
+            {% if c['stato'] == 'Rateizzata' %}
+            <span class="badge badge-ok">Rateizzata</span>
+            {% elif c['stato'] == 'Da Rateizzare' %}
+            <span class="badge badge-warn">Da Rateizzare</span>
+            {% else %}
+            <span class="badge badge-muted">{{ c['stato'] }}</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if c['rat_stato'] %}
+            <span class="badge {{ 'badge-ok' if c['rat_stato']=='PIANO OK' else 'badge-dec' }}">
+              {{ c['rat_stato'] }} · {{ c['numero_rate'] }}r
+            </span>
+            {% else %}
+            <a href="{{ url_for('rateizzazione_new', cid=c['id']) }}" class="btn btn-secondary btn-sm">+ Rate</a>
+            {% endif %}
+          </td>
+          <td class="num">
+            {% if c['importo_rata'] %}{{ c['importo_rata'] | eur }}{% else %}—{% endif %}
+          </td>
+          <td>
+            <a href="{{ url_for('cartella_detail', cid=c['id']) }}" class="btn btn-secondary btn-sm">→</a>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="10" style="text-align:center;color:var(--muted);padding:32px;">
+            Nessuna cartella. <a href="{{ url_for('cartella_new') }}">Aggiungi</a>.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

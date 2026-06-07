@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% block title %}Nuova Cartella — MasterDebt{% endblock %}
+{% block content %}
+<div class="breadcrumb">
+  <a href="{{ url_for('index') }}">Dashboard</a>
+  <span>›</span> Nuova Cartella
+</div>
+
+<div class="page-header">
+  <div>
+    <div class="page-title">Nuova Cartella</div>
+    <div class="page-subtitle">Inserimento manuale cartella o avviso</div>
+  </div>
+</div>
+
+<div class="card" style="max-width:900px;">
+  <form method="post" action="{{ url_for('cartella_new') }}">
+    <div style="margin-bottom:20px;">
+      <div class="card-title">Dati Azienda</div>
+      <div class="form-grid">
+        <div class="form-group" style="grid-column:span 2;">
+          <label>Azienda *</label>
+          <input type="text" name="azienda_nome" required placeholder="Nome azienda (crea se non esiste)"
+            list="az-list" value="{{ request.form.get('azienda_nome','') }}">
+          <datalist id="az-list">
+            {% for a in aziende %}
+            <option value="{{ a['nome'] }}">
+            {% endfor %}
+          </datalist>
+        </div>
+      </div>
+    </div>
+
+    <hr class="divider">
+
+    <div style="margin-bottom:20px;">
+      <div class="card-title">Dati Cartella</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>N. Cartella / Avviso *</label>
+          <input type="text" name="numero_cartella" required placeholder="es. INPS 07-08-09/2025"
+            value="{{ request.form.get('numero_cartella','') }}">
+        </div>
+        <div class="form-group">
+          <label>Ente Creditore *</label>
+          <input type="text" name="ente_creditore" required placeholder="es. INPS SEDE DI PERUGIA"
+            value="{{ request.form.get('ente_creditore','') }}">
+        </div>
+        <div class="form-group">
+          <label>Data Notifica</label>
+          <input type="date" name="data_notifica" value="{{ request.form.get('data_notifica','') }}">
+        </div>
+        <div class="form-group">
+          <label>Scadenza Cartella</label>
+          <input type="date" name="scadenza_cartella" value="{{ request.form.get('scadenza_cartella','') }}">
+        </div>
+        <div class="form-group">
+          <label>Debito Iniziale (€)</label>
+          <input type="number" step="0.01" name="debito_iniziale" placeholder="0.00"
+            value="{{ request.form.get('debito_iniziale','') }}">
+        </div>
+        <div class="form-group">
+          <label>Debito da Pagare (€) *</label>
+          <input type="number" step="0.01" name="debito_da_pagare" required placeholder="0.00"
+            value="{{ request.form.get('debito_da_pagare','') }}">
+        </div>
+        <div class="form-group">
+          <label>Stato</label>
+          <select name="stato">
+            <option value="Da Rateizzare" {{ 'selected' if request.form.get('stato','')=='Da Rateizzare' }}>Da Rateizzare</option>
+            <option value="Rateizzata" {{ 'selected' if request.form.get('stato','')=='Rateizzata' }}>Rateizzata</option>
+            <option value="Saldata" {{ 'selected' if request.form.get('stato','')=='Saldata' }}>Saldata</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:10px;margin-top:8px;">
+      <button type="submit" class="btn btn-primary">Salva Cartella →</button>
+      <a href="{{ url_for('index') }}" class="btn btn-secondary">Annulla</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+{% block title %}Import CSV — MasterDebt{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-title">Import da CSV / Numbers</div>
+    <div class="page-subtitle">Importa cartelle da foglio Numbers (esporta come CSV con separatore punto e virgola)</div>
+  </div>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start;">
+  <!-- FORM -->
+  <div class="card">
+    <div class="card-title">Carica File CSV</div>
+    <form method="post" enctype="multipart/form-data">
+      <div class="form-group" style="margin-bottom:16px;">
+        <label>File CSV (separatore: punto e virgola `;`)</label>
+        <input type="file" name="csvfile" accept=".csv,.txt" required
+          style="padding:10px 12px;cursor:pointer;">
+      </div>
+      <button type="submit" class="btn btn-primary">↑ Importa</button>
+    </form>
+
+    <hr class="divider">
+
+    <div style="font-size:11px;color:var(--muted);line-height:1.8;">
+      <div style="font-family:var(--font-head);font-weight:700;margin-bottom:8px;color:var(--text);">⚠️ Note importazione</div>
+      <ul style="padding-left:16px;">
+        <li>Le cartelle già presenti (stesso numero + azienda) vengono <strong style="color:var(--warning);">saltate</strong></li>
+        <li>Le aziende non esistenti vengono create automaticamente</li>
+        <li>Le colonne <code>N. Rate</code>, <code>Importo Rata</code>, <code>Prima Rata</code> sono opzionali</li>
+        <li>Se presenti, vengono generate automaticamente le rate mensili</li>
+        <li>Formato date nelle rate: <code>gg/mm/aaaa</code></li>
+        <li>Importi: separatore decimale virgola, es. <code>1.919,00</code></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- FORMATO -->
+  <div class="card">
+    <div class="card-title">Formato Atteso (intestazioni CSV)</div>
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>Colonna</th>
+            <th>Obbl.</th>
+            <th>Esempio</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>Azienda</code></td><td>✓</td><td>IRON SEGNALETICA</td></tr>
+          <tr><td><code>N. Cartello / avviso</code></td><td>✓</td><td>INPS 07-08-09/2025</td></tr>
+          <tr><td><code>Ente Creditore</code></td><td>✓</td><td>INPS SEDE DI PERUGIA</td></tr>
+          <tr><td><code>Data Notifica</code></td><td></td><td>14 nov '25</td></tr>
+          <tr><td><code>Scadenza Cartella</code></td><td></td><td>da notificare</td></tr>
+          <tr><td><code>Debito Iniziale</code></td><td></td><td>11.505,00</td></tr>
+          <tr><td><code>Debito da Pagare</code></td><td></td><td>11.505,00</td></tr>
+          <tr><td><code>Rateizzazione</code></td><td></td><td>NO / Manuale</td></tr>
+          <tr><td><code style="color:var(--accent2);">N. Rate</code></td><td></td><td>6</td></tr>
+          <tr><td><code style="color:var(--accent2);">Importo Rata</code></td><td></td><td>1.919,00</td></tr>
+          <tr><td><code style="color:var(--accent2);">Prima Rata</code></td><td></td><td>15/11/2025</td></tr>
+          <tr><td><code style="color:var(--accent2);">Piano ID</code></td><td></td><td>X/6 prot. 565217</td></tr>
+          <tr><td><code style="color:var(--accent2);">Decadenza</code></td><td></td><td>Febbraio 2026</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div style="margin-top:12px;font-size:11px;color:var(--accent2);">
+      Colonne in blu = necessarie per creare automaticamente il piano rate.
+    </div>
+
+    <hr class="divider">
+
+    <div class="card-title">Come esportare da Numbers</div>
+    <div style="font-size:11px;color:var(--muted);line-height:1.8;">
+      <ol style="padding-left:16px;">
+        <li>Apri il tuo foglio Numbers</li>
+        <li>Menu <strong style="color:var(--text);">File → Esporta in → CSV...</strong></li>
+        <li>Codifica: <strong style="color:var(--text);">UTF-8</strong></li>
+        <li>Separatore decimale: <strong style="color:var(--text);">virgola</strong></li>
+        <li>⚠️ Il separatore di campo deve essere <strong style="color:var(--warning);">punto e virgola</strong> — se Numbers usa la virgola, apri il CSV in TextEdit e sostituisci</li>
+      </ol>
+    </div>
+  </div>
+</div>
+
+<!-- TEMPLATE DOWNLOAD -->
+<div class="card" style="margin-top:16px;">
+  <div class="card-title">Template CSV di esempio</div>
+  <div style="background:var(--surface2);border-radius:6px;padding:14px;font-family:var(--font-mono);font-size:11px;color:var(--muted);overflow-x:auto;white-space:nowrap;">
+    Azienda;N. Cartello / avviso;Ente Creditore;Data Notifica;Scadenza Cartella;Debito Iniziale;Debito da Pagare;Rateizzazione;N. Rate;Importo Rata;Prima Rata;Decadenza<br>
+    IRON SEGNALETICA;INPS 07-08-09/2025;INPS SEDE DI PERUGIA;14/11/2025;da notificare;11175,00;11505,00;Manuale;6;1919,00;15/11/2025;Febbraio 2026<br>
+    IRON SEGNALETICA;AdER 221123;AdER;07/07/2025;;13413,35;7065,77;NO;;;;<br>
+    IRON APPALTI;AdER 254259;AdER;02/09/2025;;3940,09;2763,74;Manuale;6;197,41;01/08/2026;<br>
+  </div>
+  <button onclick="downloadTemplate()" class="btn btn-secondary btn-sm" style="margin-top:10px;">↓ Scarica Template</button>
+</div>
+
+<script>
+function downloadTemplate() {
+  const csv = `Azienda;N. Cartello / avviso;Ente Creditore;Data Notifica;Scadenza Cartella;Debito Iniziale;Debito da Pagare;Rateizzazione;N. Rate;Importo Rata;Prima Rata;Decadenza
+IRON SEGNALETICA;INPS 07-08-09/2025;INPS SEDE DI PERUGIA;14/11/2025;da notificare;11175,00;11505,00;Manuale;6;1919,00;15/11/2025;Febbraio 2026
+IRON SEGNALETICA;AdER 221123;AdER;07/07/2025;;13413,35;7065,77;NO;;;;
+IRON APPALTI;AdER 254259;AdER;02/09/2025;;3940,09;2763,74;Manuale;6;197,41;01/08/2026;`;
+  const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'masterdebt_template.csv';
+  a.click();
+}
+</script>
+{% endblock %}

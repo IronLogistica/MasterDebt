@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard — MasterDebt{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-title">Dashboard</div>
+    <div class="page-subtitle">Panoramica rateizzazioni aziendali</div>
+  </div>
+  <div style="display:flex;gap:8px;">
+    <a href="{{ url_for('import_csv') }}" class="btn btn-secondary">↑ Import CSV</a>
+    <a href="{{ url_for('cartella_new') }}" class="btn btn-primary">+ Nuova Cartella</a>
+  </div>
+</div>
+
+<div class="stats-row">
+  <div class="stat-card">
+    <div class="stat-label">Totale Debito Residuo</div>
+    <div class="stat-value accent">{{ totali['totale_debito'] | eur }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Rata Mensile Totale</div>
+    <div class="stat-value">{{ totali['rata_mensile'] | eur }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Cartelle Totali</div>
+    <div class="stat-value">{{ totali['n_cartelle'] }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Piani Decaduti</div>
+    <div class="stat-value {{ 'danger' if totali['n_decaduti'] > 0 else '' }}">{{ totali['n_decaduti'] }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Aziende</div>
+    <div class="stat-value">{{ aziende | length }}</div>
+  </div>
+</div>
+
+<!-- AZIENDE -->
+<div class="card">
+  <div class="card-title">Aziende</div>
+
+  {% if not aziende %}
+  <div style="text-align:center;padding:40px;color:var(--muted);">
+    Nessuna azienda. <a href="{{ url_for('import_csv') }}">Importa da CSV</a> o <a href="{{ url_for('cartella_new') }}">aggiungi una cartella</a>.
+  </div>
+  {% else %}
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Azienda</th>
+          <th class="num">Cartelle</th>
+          <th class="num">Debito Residuo</th>
+          <th class="num">Rata Mensile</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for a in aziende %}
+        <tr>
+          <td>
+            <a href="{{ url_for('azienda', aid=a['id']) }}" style="font-family:var(--font-head);font-weight:600;color:var(--text);">
+              {{ a['nome'] }}
+            </a>
+          </td>
+          <td class="num">{{ a['n_cartelle'] }}</td>
+          <td class="num" style="color:var(--accent);">{{ a['totale_debito'] | eur }}</td>
+          <td class="num">{{ a['rata_mensile'] | eur }}</td>
+          <td style="text-align:right;">
+            <a href="{{ url_for('azienda', aid=a['id']) }}" class="btn btn-secondary btn-sm">Dettaglio →</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+</div>
+
+<!-- ADD AZIENDA -->
+<div style="margin-top:16px;">
+  <form action="{{ url_for('azienda_new') }}" method="post" style="display:flex;gap:8px;align-items:center;">
+    <input name="nome" placeholder="Nome nuova azienda..." style="width:280px;">
+    <button type="submit" class="btn btn-secondary btn-sm">+ Azienda</button>
+  </form>
+</div>
+{% endblock %}

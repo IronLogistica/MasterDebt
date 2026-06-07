@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+{% block title %}Riepilogo Rateizzazioni — MasterDebt{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-title">Riepilogo Rateizzazioni Aziendali</div>
+    <div class="page-subtitle">Vista aggregata — tutti i piani attivi</div>
+  </div>
+  <a href="{{ url_for('cartella_new') }}" class="btn btn-primary">+ Nuova Cartella</a>
+</div>
+
+<div class="stats-row" style="margin-bottom:20px;">
+  <div class="stat-card">
+    <div class="stat-label">Totale Rate Mensili</div>
+    <div class="stat-value accent">{{ totali['totale_rata'] | eur }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Totale Residuo</div>
+    <div class="stat-value">{{ totali['totale_residuo'] | eur }}</div>
+  </div>
+</div>
+
+{% set ns = namespace(cur_az='') %}
+
+<div class="card" style="padding:0;overflow:hidden;">
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Azienda</th>
+          <th>Ente</th>
+          <th>Rateizzazione</th>
+          <th>N. Rate / Sc.</th>
+          <th class="num">Importo Rata</th>
+          <th class="num">Rate Scadute</th>
+          <th class="num">Rate Pagate</th>
+          <th class="num">Residuo Piano</th>
+          <th>Stato</th>
+          <th>Decadenza</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in rows %}
+        {% if r['azienda'] != ns.cur_az %}
+        {% set ns.cur_az = r['azienda'] %}
+        <tr style="background:var(--surface2);">
+          <td colspan="11" style="font-family:var(--font-head);font-weight:700;font-size:13px;color:var(--accent);padding:8px 12px;">
+            ▸ {{ r['azienda'] }}
+          </td>
+        </tr>
+        {% endif %}
+        <tr>
+          <td style="color:var(--muted);font-size:11px;padding-left:20px;">{{ r['azienda'] }}</td>
+          <td>
+            <span class="badge {{ 'badge-warn' if 'INPS' in r['ente_creditore'] else 'badge-info' }}">
+              {{ r['ente_creditore'] }}
+            </span>
+          </td>
+          <td style="font-size:11px;color:var(--muted);">
+            {{ r['numero_cartella'] }}
+            {% if r['tipo_rateizzazione'] %}
+            <span class="badge badge-muted" style="margin-left:4px;">{{ r['tipo_rateizzazione'] }}</span>
+            {% endif %}
+          </td>
+          <td class="num">{{ r['rate_pagate'] }} / {{ r['numero_rate'] }}</td>
+          <td class="num" style="color:var(--accent);">{{ r['importo_rata'] | eur }}</td>
+          <td class="num {% if r['rate_scadute'] >= 5 %}" style="color:var(--danger){% endif %}">
+            {{ r['rate_scadute'] }}
+          </td>
+          <td class="num">{{ r['rate_pagate'] }}</td>
+          <td class="num">{{ r['residuo'] | eur }}</td>
+          <td>
+            {% if r['stato'] == 'PIANO OK' %}
+            <span class="badge badge-ok">PIANO OK</span>
+            {% else %}
+            <span class="badge badge-dec">DECADUTO</span>
+            {% endif %}
+          </td>
+          <td style="font-size:11px;color:var(--muted);">{{ r['decadenza'] or '—' }}</td>
+          <td>
+            <a href="{{ url_for('cartella_detail', cid=r['cart_id']) }}" class="btn btn-secondary btn-sm">→</a>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="11" style="text-align:center;color:var(--muted);padding:32px;">
+            Nessuna rateizzazione registrata. <a href="{{ url_for('cartella_new') }}">Aggiungi una cartella</a>.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+      {% if rows %}
+      <tfoot>
+        <tr style="background:var(--surface2);">
+          <td colspan="4" style="font-family:var(--font-head);font-weight:700;font-size:12px;padding:10px 12px;">TOTALI</td>
+          <td class="num" style="color:var(--accent);font-weight:700;">{{ totali['totale_rata'] | eur }}</td>
+          <td colspan="2"></td>
+          <td class="num" style="font-weight:700;">{{ totali['totale_residuo'] | eur }}</td>
+          <td colspan="3"></td>
+        </tr>
+      </tfoot>
+      {% endif %}
+    </table>
+  </div>
+</div>
+{% endblock %}

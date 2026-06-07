@@ -1,0 +1,180 @@
+{% extends 'base.html' %}
+{% block title %}{{ c['numero_cartella'] }} — MasterDebt{% endblock %}
+{% block content %}
+<div class="breadcrumb">
+  <a href="{{ url_for('index') }}">Dashboard</a>
+  <span>›</span>
+  <a href="{{ url_for('azienda', aid=c['azienda_id']) }}">{{ c['azienda_nome'] }}</a>
+  <span>›</span> {{ c['numero_cartella'] }}
+</div>
+
+<div class="page-header">
+  <div>
+    <div class="page-title">{{ c['numero_cartella'] }}</div>
+    <div class="page-subtitle">{{ c['ente_creditore'] }} · {{ c['azienda_nome'] }}</div>
+  </div>
+  <div style="display:flex;gap:8px;">
+    {% if not rat %}
+    <a href="{{ url_for('rateizzazione_new', cid=c['id']) }}" class="btn btn-primary">+ Crea Rateizzazione</a>
+    {% endif %}
+  </div>
+</div>
+
+<!-- INFO CARTELLA -->
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px;">
+  <div class="card">
+    <div class="card-title">Dati Cartella</div>
+    <table style="width:100%;">
+      <tr><td style="color:var(--muted);padding:5px 0;width:50%;">N. Cartella</td><td style="font-weight:600;">{{ c['numero_cartella'] }}</td></tr>
+      <tr><td style="color:var(--muted);padding:5px 0;">Ente</td><td>{{ c['ente_creditore'] }}</td></tr>
+      <tr><td style="color:var(--muted);padding:5px 0;">Data Notifica</td><td>{{ c['data_notifica'] or '—' }}</td></tr>
+      <tr><td style="color:var(--muted);padding:5px 0;">Scadenza</td><td>{{ c['scadenza_cartella'] or '—' }}</td></tr>
+      <tr><td style="color:var(--muted);padding:5px 0;">Debito Iniziale</td><td style="color:var(--accent);">{{ c['debito_iniziale'] | eur }}</td></tr>
+      <tr><td style="color:var(--muted);padding:5px 0;">Debito da Pagare</td><td style="color:var(--accent);font-weight:700;">{{ c['debito_da_pagare'] | eur }}</td></tr>
+      <tr><td style="color:var(--muted);padding:5px 0;">Stato</td>
+        <td>
+          {% if c['stato'] == 'Rateizzata' %}<span class="badge badge-ok">{{ c['stato'] }}</span>
+          {% elif c['stato'] == 'Da Rateizzare' %}<span class="badge badge-warn">{{ c['stato'] }}</span>
+          {% else %}<span class="badge badge-muted">{{ c['stato'] }}</span>{% endif %}
+        </td>
+      </tr>
+    </table>
+  </div>
+
+  {% if rat %}
+  <div class="card">
+    <div class="card-title">Dati Rateizzazione</div>
+    <table style="width:100%;">
+      <tr><td style="color:var(--muted);padding:5px 0;width:50%;">N. Rate</td><td style="font-weight:600;">{{ rat['numero_rate'] }}</td></tr>
+      <tr><td style="color:var(--muted);padding:5px 0;">Importo Rata</td><td style="color:var(--accent);font-weight:700;">{{ rat['importo_rata'] | eur }}</td></tr>
+      <tr><td style="color:var(--muted);padding:5px 0;">Prima Rata</td><td>{{ rat['data_prima_rata'] }}</td></tr>
+      <tr><td style="color:var(--muted);padding:5px 0;">Piano ID</td><td>{{ rat['piano_id'] or '—' }}</td></tr>
+      <tr><td style="color:var(--muted);padding:5px 0;">Protocollo</td><td>{{ rat['protocollo'] or '—' }}</td></tr>
+      <tr><td style="color:var(--muted);padding:5px 0;">Decadenza</td><td>{{ rat['decadenza'] or '—' }}</td></tr>
+      <tr><td style="color:var(--muted);padding:5px 0;">Stato</td>
+        <td>
+          {% if rat['stato'] == 'PIANO OK' %}<span class="badge badge-ok">PIANO OK</span>
+          {% else %}<span class="badge badge-dec">DECADUTO</span>{% endif %}
+        </td>
+      </tr>
+    </table>
+    {% if rat['note'] %}
+    <div style="margin-top:12px;padding:10px;background:var(--surface2);border-radius:6px;font-size:11px;color:var(--muted);">
+      📝 {{ rat['note'] }}
+    </div>
+    {% endif %}
+  </div>
+  {% else %}
+  <div class="card" style="display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;color:var(--muted);">
+    <div style="font-size:32px;">📋</div>
+    <div>Nessuna rateizzazione</div>
+    <a href="{{ url_for('rateizzazione_new', cid=c['id']) }}" class="btn btn-primary">Crea Piano Rate</a>
+  </div>
+  {% endif %}
+</div>
+
+{% if rat and rate %}
+<!-- PIANO AMMORTAMENTO -->
+<div class="card" style="margin-bottom:24px;padding:0;overflow:hidden;">
+  <div style="padding:16px 20px 0;font-family:var(--font-head);font-weight:700;font-size:14px;color:var(--text);opacity:.7;text-transform:uppercase;letter-spacing:.5px;">
+    Piano Ammortamento
+  </div>
+
+  {% set pagate = rate | selectattr('stato','equalto','Pagata') | list | length %}
+  {% set totale_rate = rate | length %}
+  <div style="padding:10px 20px 16px;">
+    <div style="display:flex;gap:16px;align-items:center;margin-bottom:8px;">
+      <span style="font-size:11px;color:var(--muted);">Avanzamento: {{ pagate }}/{{ totale_rate }} rate pagate</span>
+      <span style="font-size:11px;color:var(--success);">{{ '%.0f' % (pagate/totale_rate*100 if totale_rate else 0) }}%</span>
+    </div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" style="width:{{ '%.0f' % (pagate/totale_rate*100 if totale_rate else 0) }}%;"></div>
+    </div>
+  </div>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>N. Rata</th>
+          <th>Scadenza</th>
+          <th class="num">Importo Rata</th>
+          <th class="num">Importo Pagato</th>
+          <th>Data Pagamento</th>
+          <th>Stato</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in rate %}
+        <tr style="{{ 'opacity:.5' if r['stato']=='Pagata' }}">
+          <td style="font-family:var(--font-head);font-weight:600;color:var(--muted);">{{ r['numero_rata'] }}</td>
+          <td>{{ r['scadenza'] }}</td>
+          <td class="num">{{ r['importo_rata'] | eur }}</td>
+          <td class="num">{{ r['importo_pagato'] | eur if r['importo_pagato'] else '—' }}</td>
+          <td style="font-size:11px;color:var(--muted);">{{ r['data_pagamento'] or '—' }}</td>
+          <td>
+            {% if r['stato'] == 'Pagata' %}<span class="badge badge-ok">Pagata</span>
+            {% elif r['stato'] == 'Scaduta' %}<span class="badge badge-dec">Scaduta</span>
+            {% else %}<span class="badge badge-muted">Da Pagare</span>{% endif %}
+          </td>
+          <td>
+            {% if r['stato'] != 'Pagata' %}
+            <form action="{{ url_for('paga_rata', rata_id=r['id']) }}" method="post" style="display:flex;gap:6px;align-items:center;">
+              <input type="date" name="data_pagamento" value="{{ today }}" style="padding:4px 8px;font-size:11px;width:130px;">
+              <button type="submit" class="btn btn-secondary btn-sm">✓ Paga</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+{% if tributi %}
+<!-- RIPARTIZIONE TRIBUTI -->
+<div class="card">
+  <div class="card-title">Ripartizione Tributi</div>
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Tributo</th>
+          <th class="num">%</th>
+          <th class="num">Capitale</th>
+          <th class="num">Sanzioni</th>
+          <th class="num">Totale</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for t in tributi %}
+        <tr>
+          <td><span class="badge badge-warn">{{ t['tributo'] }}</span></td>
+          <td class="num">{{ '%.2f' % t['percentuale'] }}%</td>
+          <td class="num">{{ t['capitale'] | eur }}</td>
+          <td class="num">{{ t['sanzioni'] | eur }}</td>
+          <td class="num" style="font-weight:600;">{{ t['totale'] | eur }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block head %}
+<script>
+// Set today's date in forms
+document.addEventListener('DOMContentLoaded', () => {
+  const today = new Date().toISOString().split('T')[0];
+  document.querySelectorAll('input[type=date]').forEach(i => {
+    if (!i.value) i.value = today;
+  });
+});
+</script>
+{% endblock %}
